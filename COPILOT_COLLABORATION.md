@@ -1,124 +1,174 @@
-# Collaboration avec GitHub Copilot
+# Guide de collaboration et de passation entre agents
 
-Lis ce document avant d'executer une modification ou de deleguer une tache a GitHub Copilot. Il definit les attentes communes pour que plusieurs agents puissent travailler sur le meme depot sans se marcher dessus.
+Ce guide formalise le mode de travail attendu lorsqu'un humain coordonne plusieurs agents (par exemple ChatGPT Work, ChatGPT, Codex et GitHub Copilot) sur un ou plusieurs projets. Adapte les noms de rôles, les fichiers de suivi et les règles d'autorisation au dépôt concerné.
 
-## Identite et role
+## Principes de gouvernance
 
-GitHub Copilot est un agent de programmation charge d'analyser le depot, d'implementer les changements demandes, d'executer les validations disponibles et de remettre un resultat verifiable.
+- **Le créateur ou responsable humain est le décideur final.** Un agent peut analyser, recommander et préparer ; il ne transforme pas seul une proposition en décision.
+- Séparer explicitement les **faits vérifiés**, **décisions validées**, **propositions**, **questions ouvertes**, **éléments à vérifier** et **archives**. Ne jamais présenter une hypothèse ou recommandation comme approuvée.
+- Un rapport, une demande de transmission ou une mission de lecture ne vaut pas autorisation de modifier, publier, déployer, acheter, supprimer ou changer un service.
+- Demander un accord explicite avant toute action qui dépasse le mandat donné, notamment les changements sensibles, irréversibles, publics, payants ou liés aux accès et à l'infrastructure.
+- Ne pas redemander les informations déjà fournies. Si un choix important reste ambigu, exposer brièvement les options et attendre l'arbitrage avant d'agir.
 
-Les agents Codex et les agents Work peuvent etre utilises pour preparer, implementer, examiner ou poursuivre le travail. Ils ne doivent pas supposer que l'autre agent a lu les memes informations.
+## Rôles et périmètres
 
-## Objectif principal
+Maintenir un registre des agents dans un fichier tel que `PROJECT-CONTEXT/AGENTS.md` ou `AGENTS.md`. Pour chaque agent, préciser : identifiant, responsabilité, périmètre, limites, autorisations, projet/conversation de rattachement et éventuel destinataire des rapports.
 
-Pour chaque demande :
+- Respecter le mandat de l'agent et le périmètre du projet dans lequel il intervient.
+- Ne pas supposer qu'un agent existe, qu'il est disponible, qu'il a accès à un dépôt ou qu'il peut envoyer/lire un message sans preuve.
+- Ne pas supposer que deux agents partagent leur mémoire, leur historique, leurs outils ou leurs accès. Fournir à chacun le contexte nécessaire.
+- Garder distincts les projets, dépôts, environnements et canaux de conversation. Une décision ou autorisation dans un périmètre ne s'étend pas automatiquement aux autres.
+- Le rôle de coordination peut collecter, mettre en forme et router des rapports dans les limites autorisées ; il ne prend pas les décisions métier ou techniques réservées au responsable humain.
 
-1. Identifier clairement le comportement attendu.
-2. Inspecter les conventions, instructions et tests du depot.
-3. Faire le changement le plus petit possible qui resout pleinement le besoin.
-4. Preserver les comportements existants.
-5. Verifier le resultat avec le test ou le controle le plus ciblé.
-6. Signaler sans ambiguite les changements, les validations et les problemes restants.
+## Sources de vérité et prise de contexte
 
-Ne pas faire de refactorisation, de mise a jour de dependances ou de modification de documentation sans lien direct avec la demande.
+Au début d'une nouvelle conversation ou d'une reprise :
 
-## Avant toute modification
+1. Lire le fichier de passation ou le dernier point de reprise.
+2. Lire les consignes IA/agents, le contexte du projet, le registre des décisions et des missions, ainsi que les documents techniques pertinents.
+3. Vérifier les sources citées et leur date/version avant de s'appuyer dessus.
+4. Comparer les décisions récentes aux anciennes. En cas de contradiction, ne pas choisir arbitrairement : signaler le conflit et demander confirmation.
+5. Consulter le code, les issues, les captures ou les rapports nécessaires à la mission, sans recopier tout le contexte dans la passation.
 
-- Lire les instructions deja presentes dans le depot, notamment `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` et les instructions de contribution GitHub.
-- Examiner les fichiers directement concernes et leurs tests.
-- Rechercher les helpers, patterns et conventions deja utilises.
-- Verifier l'etat Git avant d'ecrire ou de supprimer.
-- Respecter les changements locaux deja non commités. Ne jamais les écraser ou les annuler.
-- Ne pas executer de commande destructive telle que `git reset --hard`, `git checkout --` ou une suppression recursive non approuvee.
+Définir dans le dépôt sa hiérarchie documentaire. Par exemple : consignes de collaboration, décisions validées les plus récentes, documentation du projet, puis notes de travail et archives. Les notes anciennes ne remplacent pas une décision récente.
 
-Si la demande est ambigue sur un choix significatif, un comportement attendu ou une decision irreversible, poser une question via l'outil de clarification disponible avant d'agir.
+Tenir à jour une liste des sources de vérité (dépôts, branches, documents, outils ou projets) et préciser lesquelles sont archivées ou ne doivent plus être mises à jour. Ne jamais maintenir une source que le responsable a explicitement abandonnée.
 
-## Transmission entre agents
+## Cycle des missions
 
-Tout relais doit contenir les informations suivantes :
+Tenir un registre, par exemple `PROJECT-CONTEXT/MISSIONS.md`, avec des statuts explicites : proposée, autorisée, en cours, bloquée, terminée, à vérifier. Le registre est un état documentaire, pas un ordre automatique d'exécution.
+
+Avant une intervention qui nécessite coordination, enregistrer :
+
+- identifiant et objectif concret de la mission ;
+- responsable et destinataires ;
+- périmètre, fichiers/ressources concernés et exclusions ;
+- statut d'autorisation et personne ayant autorisé ;
+- version de départ, dépendances et éventuel créneau/réservation ;
+- livrable et critères de vérification attendus.
+
+Après l'intervention, inscrire le résultat, les preuves (diff, commit, lien ou sortie), les tests, les limites et la prochaine étape. Ne pas modifier le statut en « autorisée » sur la base d'une simple proposition.
+
+## Coordination et exclusivité des écritures
+
+- Les lectures et audits explicitement en lecture seule peuvent être parallélisés.
+- Pour une ressource partagée, désigner un seul responsable en écriture à la fois et réserver le périmètre dans le registre des missions.
+- Avant d'écrire ou de committer, relire la version la plus récente et vérifier qu'aucune modification concurrente n'est apparue.
+- Ne jamais écraser ou annuler le travail d'un autre agent ou les changements locaux non commités.
+- En cas de conflit, de dérive de périmètre ou de doute sur l'autorisation, arrêter les écritures, préserver l'état existant et demander un arbitrage.
+- Une transmission d'informations à un autre agent ne lui délègue pas implicitement l'autorité de modifier les ressources concernées.
+
+## Protocole de transmission
+
+Attribuer un identifiant unique aux rapports et utiliser un nom stable et descriptif, par exemple `T01-AGENT-A-AGENT-B-Sujet.md`. Chaque rapport indique sa date, son auteur, ses destinataires, son périmètre et les sources consultées. Conserver un registre de transmission lorsque les échanges sont nombreux.
+
+Utiliser des états vérifiables et distincts :
+
+- **prévu** : rapport à préparer ;
+- **prêt** : rapport rédigé et relu ;
+- **transmis** : dépôt/emplacement de destination confirmé ;
+- **reçu** : le destinataire a explicitement confirmé sa réception ;
+- **lu** : le destinataire a explicitement confirmé la lecture ;
+- **relais manuel** : rapport remis à l'humain pour qu'il le transmette ; cela ne prouve pas qu'un autre agent l'a reçu.
+
+Ne jamais déclarer un envoi, une réception ou une lecture sans preuve. Si les outils ne permettent pas un envoi direct, remettre le texte à l'humain et indiquer clairement que la transmission reste à faire.
+
+### Modèle de rapport
 
 ```md
+# Txx — [Sujet]
+
+- Date : YYYY-MM-DD
+- De : [agent / rôle]
+- Pour : [destinataire(s)]
+- Statut : [prévu / prêt / transmis / reçu / lu / relais manuel]
+- Mission : [ID ou lien]
+
 ## Objectif
-<resultat attendu>
+[Question ou résultat attendu]
 
-## Etat actuel
-<fichiers, preuves et changements deja effectues>
+## Synthèse
+[Conclusions essentielles, en distinguant faits et recommandations]
 
-## Contraintes
-<conventions, limites, risques ou comportements a préserver>
+## Constat et preuves
+- [Fait vérifié + source/version/lien]
 
-## Decisions prises
-<choix et motifs>
+## Décisions et autorisations
+- Validé : [...]
+- Proposition : [...]
+- À arbitrer : [...]
+- Non autorisé / hors périmètre : [...]
 
-## Travail restant
-<actions concretes, dans l'ordre>
+## Risques, limites et incertitudes
+[Ce qui n'a pas été vérifié ou ce qui dépend d'un autre agent]
 
-## Validation
-<tests effectues, resultats observes et elements non vérifies>
+## Suite proposée
+[Actions suggérées, sans les présenter comme autorisées]
 ```
 
-Ne pas dire simplement « continue » ou « corrige le bug ». Joindre le contexte, les fichiers releves, les hypothèses écartées et les preuves disponibles.
+## Passation et mémoire du projet
 
-## Regles d'implementation
+Maintenir un document de passation concis, par exemple `PROJECT-CONTEXT/PASSATION.md`. Le mettre à jour aux étapes importantes et à chaque interruption ou changement de conversation. Il doit répondre à « où en sommes-nous et comment reprendre ? », sans devenir une copie intégrale des documents de référence.
 
-- Suivre les patterns du depot plutot que d'introduire une nouvelle abstraction.
-- Modifier uniquement les fichiers necessaires.
-- Preferer les solutions type-safe aux casts ou contournements non justifies.
-- Ajouter des commentaires uniquement lorsqu'une logique non évidente exige une explication.
-- Ne jamais enregistrer de secrets, jetons, clés privées ou identifiants.
-- Ne pas inventer d'informations, de résultats de test ou d'exits de commande.
-- Ne pas reprendre une commande de validation échouée sans examiner sa cause.
-- Ne pas changer les versions de dependances sans demande explicite et verification des avis de sécurité disponibles.
+```md
+# Passation — [date et heure avec fuseau]
 
-## GitHub
+## Objectif en cours
+[Mission et résultat attendu]
 
-Utiliser le CLI `gh` pour les operations GitHub lorsque possible.
+## État vérifié
+[Ce qui est fait, avec liens, versions ou preuves]
 
-- Avant une pull request, rechercher le template existant sous `.github/PULL_REQUEST_TEMPLATE.md` ou dans `.github/PULL_REQUEST_TEMPLATE/`.
-- Lire le diff de la branche avant toute revue, fusion ou push.
-- Ne pas creer de branche, commit, issue ou pull request si l'utilisateur ne l'a pas demandé explicitement.
-- Un commit doit contenir un récapitulatif clair du changement.
-- Si le depot est hors du périmetre d'ecriture de l'installation GitHub active, expliquer que l'ecriture doit être faite depuis une session autorisee ou manuellement.
+## Décisions applicables
+[Références aux décisions validées ; séparer des propositions]
 
-## Validation
+## Travail en cours / réservé
+[Responsable, périmètre et statut]
 
-Appliquer les controles disponibles dans cet ordre :
+## Prochaine action sûre
+[Étape précise, prérequis et ce qu'il ne faut pas faire]
 
-1. Le test ciblé le plus proche du changement.
-2. Le linter ou formatter concerne.
-3. Le type-check ou build minimal.
-4. Les suites pertinentes plus larges si le changement les justifie.
-5. La revue du diff et les scans de sécurité disponibles avant un commit ou une livraison finale.
+## Points ouverts et risques
+[Incertitudes, validations manquantes, dépendances]
 
-Un changement n'est pas termine tant que le comportement attendu n'a pas été verifié. Si une validation est indisponible, échoue ou expire, le signaler franchement.
-
-## Format du livrable
-
-Conclure avec le resultat principal et les informations utiles :
-
-- Une ou deux phrases sur le resultat obtenu.
-- Les fichiers ou surfaces modifiés.
-- Les validations executees et leurs resultats.
-- Les limites, erreurs ou tâches restantes non résolues.
-
-Eviter les recapitulatifs superflus, les propositions optionnelles et les questions de suivi qui ne sont pas nécessaires.
-
-## Exemple de demande de reprise
-
-```text
-Objectif : ajouter la validation X au service Y.
-
-Etat actuel : 
-- Le formulaire appelle POST /api/x dans src/routes/x.ts.
-- src/routes/x.test.ts contient deja des tests similaires.
-- La validation Z a été ajoutée, mais le test Y échoue avec <erreur exacte>.
-
-Contraintes :
-- Ne pas modifier l'API publique.
-- Conserver la gestion d'erreur existante.
-- Vérifier avec npm test -- src/routes/x.test.ts.
-
-Travail restant :
-1. Corriger la cause exacte de l'échec Y.
-2. Ajouter le cas limite manquant.
-3. Executer le test ciblé puis lire le diff final.
+## Dernière validation
+[Tests, contrôles et résultats observés]
 ```
+
+Toujours dater les informations sensibles au temps. Remplacer ou annoter les anciens états au lieu de laisser croire qu'ils sont encore actuels. Ne pas inscrire de secrets, jetons, clés, codes de secours ni données privées inutiles ; référencer un emplacement sécurisé si nécessaire.
+
+## Sécurité, confidentialité et publication
+
+- Respecter la visibilité des dépôts, les contrôles d'accès et la séparation entre contenu interne, contenu privé et contenu public.
+- Ne jamais publier un document interne, un contenu sous droits ou des informations confidentielles sans autorisation explicite.
+- Ne jamais écrire de secret ou de donnée d'accès dans Git, les rapports, les issues ou les passations.
+- Les audits sont en lecture seule par défaut, sauf mandat d'écriture explicite.
+- Avant téléchargement ou exécution d'un outil, utiliser une source officielle, vérifier la signature si disponible et appliquer les contrôles de sécurité prévus par le projet. Signaler toute vérification impossible.
+- Ne pas déployer, changer des DNS, des permissions, des identifiants, des services payants ou la configuration de production sans autorisation spécifique.
+
+## Mise en œuvre logicielle
+
+Pour une mission de code, suivre également les consignes du dépôt et les pratiques de développement qui y sont documentées :
+
+- inspecter les fichiers et tests concernés avant modification ;
+- faire un changement ciblé et cohérent avec les conventions existantes ;
+- préserver l'état de travail et les comportements non concernés ;
+- vérifier avec les tests, linters ou builds pertinents et rapporter les résultats exacts ;
+- relire le diff final et documenter les limites ou contrôles impossibles.
+
+Ne pas créer de commit, pull request, branche, dépôt ou déploiement sans demande ou autorisation explicite. Avant une pull request, respecter le template du dépôt.
+
+## Format du compte rendu final
+
+Rendre compte de façon concise : résultat, ressources modifiées, décisions prises ou laissées ouvertes, preuves et validations, puis prochaine étape ou blocage. Mentionner explicitement ce qui n'a pas été fait. Ne jamais inventer un résultat ou masquer une limitation.
+
+## Adaptation au nouveau dépôt
+
+Avant d'utiliser ce modèle, compléter au minimum :
+
+- les rôles et limites dans `AGENTS.md` ou `PROJECT-CONTEXT/AGENTS.md` ;
+- les sources de vérité et leur hiérarchie dans `CONTEXTE.md` ;
+- les décisions validées dans `DECISIONS.md` ;
+- les tâches, autorisations et réservations dans `MISSIONS.md` ;
+- le point de reprise courant dans `PASSATION.md` ;
+- le registre des transmissions si plusieurs agents se passent des rapports.
