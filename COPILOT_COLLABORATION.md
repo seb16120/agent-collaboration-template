@@ -63,7 +63,28 @@ Après l'intervention, inscrire le résultat, les preuves (diff, commit, lien ou
 
 Les Txx constituent un canal de communication interagents, dans les deux sens : ils servent à transmettre une mission ou un cahier des charges, demander un audit, livrer des constats, rendre compte d'une exécution, répondre à un rapport ou signaler une reprise. Un Txx n'est pas nécessairement une simple passation destinée à l'humain.
 
-Attribuer un identifiant unique à chaque document Txx et utiliser un nom stable et descriptif, par exemple `T01-AGENT-A-AGENT-B-Sujet.md`. Pour une réponse ou une suite, référencer le Txx d'origine et créer un identifiant distinct ; ne pas réutiliser un numéro ni modifier rétroactivement l'original. Chaque document indique date et fuseau, auteur, destinataire(s), objet, mission liée et sources consultées. Si un numéro est en doublon, rendre le nom complet et la version non ambigus dans le registre.
+### Nommage et identification
+
+Utiliser un nom explicite suivant cette convention :
+
+`Txx-<PROJET>-<EMETTEUR>-<DESTINATAIRE(S)>-<SUJET>.md`
+
+- `<PROJET>` est un code stable correspondant au projet GitHub/ChatGPT concerné, par exemple `FF12V3`, `OPT`, `FMS` ou `CN`.
+- `<EMETTEUR>` et `<DESTINATAIRE(S)>` sont les identifiants stables des agents ou rôles, par exemple `CHAT`, `CODEX`, `WORK-01` ou `CHATOPT`. Pour plusieurs destinataires, les séparer clairement avec une convention définie par le projet.
+- `<SUJET>` décrit brièvement le contenu. Éviter les caractères spéciaux et toute information sensible dans le nom.
+- Garder le numéro unique dans le registre du projet. Le code projet distingue les Txx entre projets ; si des projets partagent un registre, garantir l'unicité sur l'ensemble de ce registre.
+
+Pour une réponse ou une suite, référencer le Txx d'origine et créer un identifiant distinct ; ne pas réutiliser un numéro ni modifier rétroactivement l'original. Chaque document indique date et fuseau, auteur, destinataire(s), objet, mission liée et sources consultées. Si un numéro est en doublon, rendre le nom complet et la version non ambigus dans le registre.
+
+### Détail du Txx et registre du dépôt
+
+Le document Txx complet peut être conservé dans l'espace du projet approprié (par exemple l'espace ChatGPT correspondant) afin que les agents concernés disposent du contexte et des détails nécessaires. Vérifier que cet espace est adapté et que son accès est limité aux personnes autorisées. Les secrets, mots de passe, jetons, clés privées, codes de secours et autres identifiants d'accès ne doivent jamais être copiés dans un Txx ; les conserver uniquement dans un gestionnaire de secrets approprié.
+
+Lorsqu'un Txx est référencé dans un registre du dépôt, ne pas y recopier automatiquement le rapport complet. Inscrire seulement les éléments nécessaires au suivi : identifiant et nom du Txx, projet, émetteur, destinataire(s), date, type, statut, lien ou emplacement autorisé, résumé expurgé et preuve de transmission/réception/lecture. Avant d'ajouter un contenu au dépôt, vérifier sa visibilité et expurger les informations sensibles qui ne sont pas nécessaires : données personnelles, coordonnées, chemins locaux, noms de comptes ou d'appareils, détails de sécurité/infrastructure, identifiants, empreintes ou preuves opérationnelles sensibles. Examiner aussi le nom de fichier, les liens, les métadonnées et les extraits de journal. Ne pas rendre les informations publiques au seul motif qu'elles figurent dans un Txx ou un registre privé ; appliquer la classification et les règles d'accès du projet. Si le dépôt ne peut pas contenir une copie expurgée sûre, conserver seulement une référence non sensible et l'emplacement contrôlé.
+
+L'expurgation ne doit pas déformer le sens ni retirer les informations nécessaires à la décision. Garder l'original dans son espace autorisé et référencer clairement la version expurgée. Un lien vers un espace ChatGPT n'est utile que s'il est accessible aux destinataires autorisés ; son existence ne prouve pas qu'ils ont lu le rapport.
+
+### Portée, autorisation et statuts
 
 Un Txx de mission doit préciser le mandat demandé, le périmètre, les exclusions, les actions permises et interdites, l'autorisation connue, les prérequis, les critères d'arrêt, le livrable attendu et les validations. Un Txx de résultat doit distinguer ce qui a été fait, ce qui a été observé, ce qui reste incertain et ce qui est seulement recommandé. Un compte rendu détaillé ou une attestation ne remplace pas l'autorisation préalable.
 
@@ -84,10 +105,11 @@ Ne jamais déclarer un envoi, une réception ou une lecture sans preuve. Si les 
 # Txx — [Émetteur] → [Destinataire(s)] — [Sujet]
 
 - Date : YYYY-MM-DD HH:MM [fuseau]
+- Projet : [code et espace GitHub/ChatGPT concerné]
 - Statut : [prévu / prêt / transmis / reçu / lu / relais manuel]
 - Type : [mission / audit / rapport / réponse / exécution / reprise]
 - Référence : [Txx parent, ID de mission ou lien, le cas échéant]
-- Projet et périmètre : [dépôt, branche, système ou environnement]
+- Périmètre : [dépôt, branche, système ou environnement]
 - Décideur / autorisation : [personne, décision, portée et preuve ; ou « aucune »]
 
 ## Objectif / demande
@@ -120,6 +142,14 @@ Ne jamais déclarer un envoi, une réception ou une lecture sans preuve. Si les 
 [Destinataire et action suivante ; préciser si elle attend une autorisation]
 ```
 
+### Exemple d'entrée expurgée dans un registre
+
+```md
+| ID | Projet | De → Pour | Date | Sujet | Statut | Référence / preuve |
+|---|---|---|---|---|---|---|
+| T12 | OPT | CHATOPT → CODEXOPT | 2026-12-16 | Audit de configuration | transmis ; lecture à confirmer | Original dans l'espace OPT ; résumé expurgé, aucun détail d'accès |
+```
+
 Pour les opérations sensibles ou longues, conserver aussi un historique chronologique des changements, avec heure et fuseau, autorisation applicable, état avant/après, sauvegarde et retour arrière, validation et limites. Référencer le Txx correspondant ; ne pas y consigner de secrets.
 
 ## Passation et mémoire du projet
@@ -142,7 +172,7 @@ Maintenir un document de passation concis, par exemple `PROJECT-CONTEXT/PASSATIO
 [Responsable, périmètre et statut]
 
 ## Txx associés
-[Rapports, missions, retours et statut de lecture, avec liens]
+[Rapports, missions, retours et statut de lecture, avec références expurgées si nécessaire]
 
 ## Prochaine action sûre
 [Étape précise, prérequis et ce qu'il ne faut pas faire]
